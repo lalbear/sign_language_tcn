@@ -1,0 +1,196 @@
+🎥 SIGN LANGUAGE TESTING WORKFLOW
+═══════════════════════════════════════════════════════════
+
+STEP 1: PREPARATION
+───────────────────
+  ┌─────────────────────────┐
+  │ python3 generate_labels.py │  ← Creates sign_labels.txt
+  └─────────────────────────┘
+           ↓
+  ✓ sign_labels.txt created
+  ✓ sign_model.pth exists (from training)
+
+
+STEP 2: CHOOSE TESTING METHOD
+──────────────────────────────
+
+  ┌──────────────────┐           ┌─────────────────┐
+  │  REAL-TIME TEST  │    OR     │   VIDEO TEST    │
+  │  (Immediate)     │           │  (More Stable)  │
+  └──────────────────┘           └─────────────────┘
+          ↓                              ↓
+  realtime_test.py                 test_videos.py
+          ↓                              ↓
+    Live webcam                   Pre-recorded videos
+
+
+STEP 3: REAL-TIME TESTING
+──────────────────────────
+  ┌─────────────────────────────────────────┐
+  │   🎥 REAL-TIME INTERFACE                │
+  │   ─────────────────────────────────     │
+  │   Status: 🔴 RECORDING                  │
+  │   Buffer: 64/64                         │
+  │   FPS: 28.4       ✓ Hands detected      │
+  │                                         │
+  │   ┌──────────────────────────────┐     │
+  │   │  👋 Your hands with          │     │
+  │   │     landmarks drawn          │     │
+  │   └──────────────────────────────┘     │
+  │                                         │
+  │   ╔════════════════════════════════╗   │
+  │   ║ Sign: BATHROOM                 ║   │
+  │   ║ Confidence: 87%                ║   │
+  │   ║ ████████████████████░░░░       ║   │
+  │   ╚════════════════════════════════╝   │
+  └─────────────────────────────────────────┘
+
+  Controls:
+  • SPACE = Start/Stop recording
+  • R = Reset buffer  
+  • Q = Quit
+
+
+STEP 4: TROUBLESHOOTING FLOW
+─────────────────────────────
+
+  Test a sign
+      ↓
+  Good prediction? (>60% confidence)
+      ↓
+  YES → ✅ Continue testing all signs
+      ↓
+  NO → Check problem type:
+      ↓
+  ┌────────────────────────────────────────┐
+  │ PROBLEM 1: Low Confidence (<40%)       │
+  │ FIX: Adjust distance, lighting         │
+  │      Lower CONFIDENCE_THRESHOLD        │
+  └────────────────────────────────────────┘
+      ↓
+  ┌────────────────────────────────────────┐
+  │ PROBLEM 2: Wrong predictions           │
+  │ FIX: Check confusion matrix            │
+  │      Add calibration videos            │
+  └────────────────────────────────────────┘
+      ↓
+  ┌────────────────────────────────────────┐
+  │ PROBLEM 3: No predictions              │
+  │ FIX: Improve lighting                  │
+  │      Lower detection confidence        │
+  └────────────────────────────────────────┘
+      ↓
+  ┌────────────────────────────────────────┐
+  │ PROBLEM 4: Jittery predictions         │
+  │ FIX: Increase PREDICTION_HISTORY       │
+  │      Hold signs longer                 │
+  └────────────────────────────────────────┘
+
+
+STEP 5: CAMERA CALIBRATION (if needed)
+───────────────────────────────────────
+
+  Your Setup:
+  ┌─────────────────┐       ┌──────────────────┐
+  │  TRAINING       │       │    TESTING       │
+  │  External cam   │  →→   │  Laptop cam      │
+  │  With zoom      │       │  Different FOV   │
+  │  Sat far back   │       │  Need to match!  │
+  └─────────────────┘       └──────────────────┘
+                                    ↓
+                      ┌──────────────────────────┐
+                      │ QUICK FIX:               │
+                      │ • Sit 3-4 feet away      │
+                      │ • Match hand position    │
+                      │ • Similar lighting       │
+                      └──────────────────────────┘
+                                    ↓
+                            Still not working?
+                                    ↓
+                      ┌──────────────────────────┐
+                      │ CALIBRATION METHOD:      │
+                      │ 1. Record 5 videos/sign  │
+                      │    with laptop camera    │
+                      │ 2. Add to dataset2.0/    │
+                      │ 3. Retrain model         │
+                      │ 4. Test again            │
+                      └──────────────────────────┘
+
+
+STEP 6: ITERATION CYCLE
+────────────────────────
+
+  ┌──────────────┐
+  │  Test signs  │
+  └──────┬───────┘
+         ↓
+  ┌──────────────────┐
+  │ Note failures    │ ← Which signs? Low confidence?
+  └──────┬───────────┘
+         ↓
+  ┌──────────────────────┐
+  │ Collect more data    │ ← Focus on problem signs
+  └──────┬───────────────┘
+         ↓
+  ┌──────────────────┐
+  │ Retrain model    │
+  └──────┬───────────┘
+         ↓
+  ┌──────────────────┐
+  │ Test again       │ ← Expect 10-20% improvement
+  └──────┬───────────┘
+         ↓
+  Target: 85%+ accuracy
+         ↓
+  ✅ PRODUCTION READY!
+
+
+FILE STRUCTURE AFTER TESTING
+─────────────────────────────
+
+angle/
+├── dataset2.0/              ← Training videos
+├── SignFeatures/            ← Extracted features
+├── sign_model.pth          ← Trained model ✓
+├── sign_labels.txt         ← Class names ✓
+├── realtime_test.py        ← Real-time testing ✓
+├── test_videos.py          ← Video testing ✓
+├── generate_labels.py      ← Label generator ✓
+├── test_videos/            ← Your test videos (create this)
+├── QUICKSTART_TESTING.md   ← Quick reference ✓
+└── TESTING_GUIDE.md        ← Full troubleshooting ✓
+
+
+EXPECTED RESULTS
+────────────────
+
+✅ Good Model (with calibration):
+   • Accuracy: 85-95%
+   • Confidence: 60-95%
+   • Stable predictions
+
+⚠️ Needs Improvement:
+   • Accuracy: 70-85%
+   • Confidence: 40-60%
+   • Some confusion between similar signs
+   → Add more data for problem signs
+
+❌ Poor Model:
+   • Accuracy: <70%
+   • Confidence: <40%
+   • Random predictions
+   → Need calibration or more training data
+
+
+TIPS FOR SUCCESS
+────────────────
+
+1. 🎯 Test with your best sign first (verify model works)
+2. 📏 Match training distance (sit further back if needed)
+3. 💡 Good lighting (face a light source)
+4. 🎥 Record test videos first (more stable than real-time)
+5. 📊 Use confusion matrix to identify problem pairs
+6. 🔄 Iterate: Test → Collect → Retrain → Test
+7. 📚 Read full guides when stuck
+
+═══════════════════════════════════════════════════════════
